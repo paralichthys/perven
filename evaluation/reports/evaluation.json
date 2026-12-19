@@ -4,7 +4,7 @@
   "dataset_digest_fnv1a64": "46dcc67c4cfe5ed3",
   "parser_fingerprint_fnv1a64": "32511ff62e923042",
   "evaluator_fingerprint_fnv1a64": "7419764172629273",
-  "parser_git_revision": "8e9bba8",
+  "parser_git_revision": "e47347b",
   "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "defects4j_source_revision": "8c16da8230843cdc918eaf4ddb449637f02b83c6",
   "overall": {

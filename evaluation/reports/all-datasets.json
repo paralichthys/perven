@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "report_scope": "all available evaluation datasets; acceptance-only datasets are not scored for semantic accuracy",
+  "parser_git_revision": "e47347b",
+  "curated_golden_evaluation": {
+    "dataset_version": "1.0.0",
+    "cases": 17,
+    "valid_supported_cases": 14,
+    "parse_success_rate": 1.0,
+    "exact_structural_accuracy": 1.0,
+    "by_dataset": {
+      "defects4j-development": {
+        "cases": 2,
+        "valid_supported_cases": 2,
+        "parse_success_rate": 1.0,
+        "exact_structural_accuracy": 1.0,
+        "exception_extraction_accuracy": 1.0,
+        "stack_frame_precision": 1.0,
+        "stack_frame_recall": 1.0,
+        "stack_frame_f1": 1.0,
+        "source_location_accuracy": 1.0,
+        "cause_chain_accuracy": null,
+        "suppressed_exception_accuracy": null,
+        "expected_error_cases": 0,
+        "expected_error_match_rate": null,
+        "panic_rate": 0.0
+      },
+      "defects4j-held-out": {
+        "cases": 2,
+        "valid_supported_cases": 2,
+        "parse_success_rate": 1.0,
+        "exact_structural_accuracy": 1.0,
+        "exception_extraction_accuracy": 1.0,
+        "stack_frame_precision": 1.0,
+        "stack_frame_recall": 1.0,
+        "stack_frame_f1": 1.0,
+        "source_location_accuracy": 1.0,
+        "cause_chain_accuracy": null,
+        "suppressed_exception_accuracy": null,
+        "expected_error_cases": 0,
+        "expected_error_match_rate": null,
+        "panic_rate": 0.0
+      },
+      "external-projects": {
+        "cases": 3,
+        "valid_supported_cases": 2,
+        "parse_success_rate": 1.0,
+        "exact_structural_accuracy": 1.0,
+        "exception_extraction_accuracy": 1.0,
+        "stack_frame_precision": 1.0,
+        "stack_frame_recall": 1.0,
+        "stack_frame_f1": 1.0,
+        "source_location_accuracy": 1.0,
+        "cause_chain_accuracy": null,
+        "suppressed_exception_accuracy": null,
+        "expected_error_cases": 1,
+        "expected_error_match_rate": 1.0,
+        "panic_rate": 0.0
+      },
+      "synthetic-robustness": {
+        "cases": 10,
+        "valid_supported_cases": 8,
+        "parse_success_rate": 1.0,
+        "exact_structural_accuracy": 1.0,
+        "exception_extraction_accuracy": 1.0,
+        "stack_frame_precision": 1.0,
+        "stack_frame_recall": 1.0,
+        "stack_frame_f1": 1.0,
+        "source_location_accuracy": 1.0,
+        "cause_chain_accuracy": 1.0,
+        "suppressed_exception_accuracy": 1.0,
+        "expected_error_cases": 2,
+        "expected_error_match_rate": 1.0,
+        "panic_rate": 0.0
+      }
+    }
+  },
+  "defects4j_full_import_acceptance": {
+    "source_revision": "8c16da8230843cdc918eaf4ddb449637f02b83c6",
+    "cases": 1793,
+    "bug_groups": 864,
+    "projects": 17,
+    "parsed": 1793,
+    "parse_success_rate": 1.0,
+    "dataset_sha256": "0742717d33062b9070606f5964c1cbd122629bf5a74c1507614c9ed6940b128c",
+    "by_project": {
+      "Chart": {
+        "cases": 92,
+        "parsed": 92,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Cli": {
+        "cases": 69,
+        "parsed": 69,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Closure": {
+        "cases": 548,
+        "parsed": 548,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Codec": {
+        "cases": 43,
+        "parsed": 43,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Collections": {
+        "cases": 38,
+        "parsed": 38,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Compress": {
+        "cases": 72,
+        "parsed": 72,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Csv": {
+        "cases": 24,
+        "parsed": 24,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Gson": {
+        "cases": 34,
+        "parsed": 34,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "JacksonCore": {
+        "cases": 53,
+        "parsed": 53,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "JacksonDatabind": {
+        "cases": 132,
+        "parsed": 132,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "JacksonXml": {
+        "cases": 12,
+        "parsed": 12,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Jsoup": {
+        "cases": 145,
+        "parsed": 145,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "JxPath": {
+        "cases": 37,
+        "parsed": 37,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Lang": {
+        "cases": 124,
+        "parsed": 124,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Math": {
+        "cases": 176,
+        "parsed": 176,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Mockito": {
+        "cases": 118,
+        "parsed": 118,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      },
+      "Time": {
+        "cases": 76,
+        "parsed": 76,
+        "errors": 0,
+        "parse_success_rate": 1.0
+      }
+    }
+  },
+  "bugsjar_pilot_acceptance": {
+    "cases": 5,
+    "projects": 3,
+    "parsed": 5,
+    "parse_success_rate": 1.0,
+    "exact_structural_accuracy": null,
+    "goldens_available": false,
+    "java_version": null,
+    "by_project": {
+      "Accumulo": {
+        "cases": 1,
+        "parsed": 1,
+        "errors": 0,
+        "parsed_frames": 31,
+        "parse_success_rate": 1.0
+      },
+      "Camel": {
+        "cases": 2,
+        "parsed": 2,
+        "errors": 0,
+        "parsed_frames": 9,
+        "parse_success_rate": 1.0
+      },
+      "Jackrabbit Oak": {
+        "cases": 2,
+        "parsed": 2,
+        "errors": 0,
+        "parsed_frames": 68,
+        "parse_success_rate": 1.0
+      }
+    },
+    "source_artifacts": {
+      "Accumulo/ACCUMULO-151": "https://github.com/ucd-plse/On-the-Reproducibility/blob/master/section-2/first-run/bugs-dot-jar/original/bugs-dot-jar_ACCUMULO-151_b007b22e.log",
+      "Camel/CAMEL-6889": "https://github.com/ucd-plse/On-the-Reproducibility/blob/master/section-2/first-run/bugs-dot-jar/original/bugs-dot-jar_CAMEL-6889_cd40b712.log",
+      "Jackrabbit Oak/OAK-3763": "https://github.com/ucd-plse/On-the-Reproducibility/blob/master/section-2/first-run/bugs-dot-jar/original/bugs-dot-jar_OAK-3763_ab1a0cc2.log"
+    }
+  },
+  "acceptance_failures": [],
+  "aggregation_note": "Do not combine these percentages: the curated Defects4J gold subset overlaps the full imported corpus; the full imported Defects4J corpus and Bugs.jar pilot are acceptance-only; and the golden report uses semantic gold comparisons. Synthetic robustness cases are reported only in curated_golden_evaluation.by_dataset."
+}

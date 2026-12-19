@@ -4,7 +4,7 @@
 - Dataset FNV-1a64: `46dcc67c4cfe5ed3`
 - Parser fingerprint FNV-1a64: `32511ff62e923042`
 - Evaluator fingerprint FNV-1a64: `7419764172629273`
-- Parser Git revision: `8e9bba8`
+- Parser Git revision: `e47347b`
 - Rust compiler: `rustc 1.100.1 (20ddd0171 2026-11-25)`
 - Defects4J source revision: `8c16da8230843cdc918eaf4ddb449637f02b83c6`
 
