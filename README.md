@@ -84,13 +84,6 @@ The versioned dataset contains compact, manually checked golden subsets: the ful
 
 The versioned golden set currently reports **100% Parse Success Rate (14/14 valid, supported traces)** and **100% exact structural accuracy (14/14)**. A separate Bugs.jar smoke sample reports **100% parse success (5/5 traces)** across Accumulo `ACCUMULO-151`, Camel `CAMEL-6889`, and Jackrabbit Oak `OAK-3763`. The Bugs.jar figure measures parser acceptance only; those traces do not yet have independently verified golden outputs, and this sample is not a full Bugs.jar evaluation. The source logs are available for [ACCUMULO-151](https://github.com/ucd-plse/On-the-Reproducibility/blob/master/section-2/first-run/bugs-dot-jar/original/bugs-dot-jar_ACCUMULO-151_b007b22e.log), [CAMEL-6889](https://github.com/ucd-plse/On-the-Reproducibility/blob/master/section-2/first-run/bugs-dot-jar/original/bugs-dot-jar_CAMEL-6889_cd40b712.log), and [OAK-3763](https://github.com/ucd-plse/On-the-Reproducibility/blob/master/section-2/first-run/bugs-dot-jar/original/bugs-dot-jar_OAK-3763_ab1a0cc2.log).
 
-## Roadmap
-
-- [x] Rust core models and Java stack trace parsing.
-- [x] MCP server for structured trace evidence.
-- [x] Codex debugging Skill.
-- [x] End-to-end integration and current capability documentation.
-
 ## License
 
 MIT
