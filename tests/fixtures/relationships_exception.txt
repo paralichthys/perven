@@ -1,0 +1,9 @@
+Exception in thread "main" java.lang.IllegalStateException: operation failed
+	at com.example.Service.run(Service.java:20)
+	Suppressed: java.io.IOException: cleanup failed
+		at com.example.Resource.close(Resource.java:40)
+	Caused by: java.lang.IllegalArgumentException: invalid request
+		at com.example.Service.validate(Service.java:10)
+		... 1 more
+Caused by: java.lang.RuntimeException: request failed
+	at com.example.Client.send(Client.java:54)

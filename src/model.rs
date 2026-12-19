@@ -12,6 +12,8 @@ pub struct Exception {
     pub exception_type: String,
     pub message: Option<String>,
     pub frames: Vec<StackFrame>,
+    /// Number of trailing frames shared with the enclosing exception.
+    pub frames_omitted: usize,
     pub cause: Option<Box<Exception>>,
     pub suppressed: Vec<Exception>,
 }
@@ -53,6 +55,7 @@ mod tests {
                         line_number: Some(54),
                     },
                 }],
+                frames_omitted: 0,
                 cause: Some(Box::new(Exception {
                     exception_type: "java.net.ConnectException".to_owned(),
                     message: Some("Connection refused".to_owned()),
@@ -61,6 +64,7 @@ mod tests {
                         method_name: "connect0".to_owned(),
                         source: SourceLocation::Native,
                     }],
+                    frames_omitted: 0,
                     cause: None,
                     suppressed: Vec::new(),
                 })),

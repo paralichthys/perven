@@ -4,47 +4,121 @@ use crate::model::{Exception, SourceLocation, StackFrame, StackTrace};
 
 /// Parses a Java exception header and its standard stack frames.
 pub fn parse(input: &str) -> Result<StackTrace, ParseError> {
-    let mut lines = input.lines().enumerate();
-    let Some((header_index, header_line)) = lines.find(|(_, line)| !line.trim().is_empty()) else {
+    let lines: Vec<_> = input.lines().collect();
+    let Some((header_index, header_line)) = lines
+        .iter()
+        .enumerate()
+        .find(|(_, line)| !line.trim().is_empty())
+    else {
         return Err(ParseError::EmptyInput);
     };
 
+    let (header_indent, header) = split_indent(header_line);
+    let (exception, consumed) = parse_exception_block(&lines, header_index, header_indent, header)?;
+
+    if let Some((line_index, line)) = lines
+        .iter()
+        .enumerate()
+        .skip(consumed)
+        .find(|(_, line)| !line.trim().is_empty())
+    {
+        return Err(ParseError::UnexpectedLine {
+            line_number: line_index + 1,
+            line: (*line).to_owned(),
+        });
+    }
+
+    Ok(StackTrace { exception })
+}
+
+fn parse_exception_block(
+    lines: &[&str],
+    header_index: usize,
+    header_indent: &str,
+    header: &str,
+) -> Result<(Exception, usize), ParseError> {
     let (exception_type, message) =
-        parse_header(header_line).ok_or_else(|| ParseError::InvalidHeader {
+        parse_header(header).ok_or_else(|| ParseError::InvalidHeader {
             line_number: header_index + 1,
-            line: header_line.to_owned(),
+            line: lines[header_index].to_owned(),
         })?;
 
-    let mut frames = Vec::new();
-    for (line_index, line) in lines {
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
+    let mut exception = Exception {
+        exception_type,
+        message,
+        frames: Vec::new(),
+        frames_omitted: 0,
+        cause: None,
+        suppressed: Vec::new(),
+    };
+    let mut line_index = header_index + 1;
+
+    while let Some(line) = lines.get(line_index) {
+        if line.trim().is_empty() {
+            line_index += 1;
             continue;
         }
 
-        if !trimmed.starts_with("at ") {
-            return Err(ParseError::UnexpectedLine {
-                line_number: line_index + 1,
-                line: line.to_owned(),
-            });
+        let (indent, content) = split_indent(line);
+        if indent.starts_with(header_indent) && indent.len() > header_indent.len() {
+            if content.starts_with("at ") {
+                let frame = parse_frame(content).ok_or_else(|| ParseError::InvalidFrame {
+                    line_number: line_index + 1,
+                    line: (*line).to_owned(),
+                })?;
+                exception.frames.push(frame);
+                line_index += 1;
+                continue;
+            }
+
+            if let Some(omitted) = parse_omitted_frames(content) {
+                exception.frames_omitted = omitted;
+                line_index += 1;
+                continue;
+            }
+
+            if let Some(suppressed_header) = content.strip_prefix("Suppressed: ") {
+                let (suppressed, next_line) =
+                    parse_exception_block(lines, line_index, indent, suppressed_header)?;
+                exception.suppressed.push(suppressed);
+                line_index = next_line;
+                continue;
+            }
         }
 
-        let frame = parse_frame(trimmed).ok_or_else(|| ParseError::InvalidFrame {
-            line_number: line_index + 1,
-            line: line.to_owned(),
-        })?;
-        frames.push(frame);
+        if indent == header_indent
+            && let Some(cause_header) = content.strip_prefix("Caused by: ")
+        {
+            if exception.cause.is_some() {
+                return Err(ParseError::UnexpectedLine {
+                    line_number: line_index + 1,
+                    line: (*line).to_owned(),
+                });
+            }
+
+            let (cause, next_line) =
+                parse_exception_block(lines, line_index, indent, cause_header)?;
+            exception.cause = Some(Box::new(cause));
+            line_index = next_line;
+            continue;
+        }
+
+        break;
     }
 
-    Ok(StackTrace {
-        exception: Exception {
-            exception_type,
-            message,
-            frames,
-            cause: None,
-            suppressed: Vec::new(),
-        },
-    })
+    Ok((exception, line_index))
+}
+
+fn split_indent(line: &str) -> (&str, &str) {
+    let indent_end = line
+        .find(|character: char| character != ' ' && character != '\t')
+        .unwrap_or(line.len());
+    line.split_at(indent_end)
+}
+
+fn parse_omitted_frames(content: &str) -> Option<usize> {
+    let count = content.strip_prefix("... ")?.strip_suffix(" more")?;
+    count.parse().ok()
 }
 
 /// An error encountered while parsing a Java exception and its frames.
@@ -217,21 +291,49 @@ mod tests {
     }
 
     #[test]
-    fn rejects_caused_by_until_relationship_parsing_is_implemented() {
-        let error = parse(
-            "java.lang.RuntimeException: outer\n\
-             \tat example.Main.run(Main.java:10)\n\
-             Caused by: java.lang.IllegalStateException: inner",
-        )
-        .expect_err("cause lines are not supported in this phase");
+    fn parses_caused_by_fixture() {
+        let trace = parse(include_str!("../tests/fixtures/caused_by_exception.txt"))
+            .expect("caused-by fixture should parse");
+        let cause = trace
+            .exception
+            .cause
+            .as_deref()
+            .expect("cause should be parsed");
 
         assert_eq!(
-            error,
-            ParseError::UnexpectedLine {
-                line_number: 3,
-                line: "Caused by: java.lang.IllegalStateException: inner".to_owned(),
-            }
+            trace.exception.exception_type,
+            "java.lang.IllegalStateException"
         );
+        assert_eq!(cause.exception_type, "java.net.ConnectException");
+        assert_eq!(cause.message.as_deref(), Some("Connection refused"));
+        assert_eq!(cause.frames.len(), 2);
+        assert_eq!(cause.frames[0].source, SourceLocation::Native);
+    }
+
+    #[test]
+    fn parses_suppressed_nested_cause_and_abbreviated_frames() {
+        let trace = parse(include_str!(
+            "../tests/fixtures/relationships_exception.txt"
+        ))
+        .expect("nested exception fixture should parse");
+        let root = trace.exception;
+        let suppressed = &root.suppressed[0];
+        let suppressed_cause = suppressed
+            .cause
+            .as_deref()
+            .expect("suppressed exception cause should be parsed");
+        let cause = root.cause.as_deref().expect("root cause should be parsed");
+
+        assert_eq!(root.exception_type, "java.lang.IllegalStateException");
+        assert_eq!(root.suppressed.len(), 1);
+        assert_eq!(suppressed.exception_type, "java.io.IOException");
+        assert_eq!(
+            suppressed_cause.exception_type,
+            "java.lang.IllegalArgumentException"
+        );
+        assert_eq!(suppressed_cause.frames_omitted, 1);
+        assert_eq!(cause.exception_type, "java.lang.RuntimeException");
+        assert_eq!(cause.frames_omitted, 0);
     }
 
     #[test]
