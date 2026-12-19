@@ -52,6 +52,9 @@ fn parse_exception_block(
         suppressed: Vec::new(),
     };
     let mut line_index = header_index + 1;
+    let mut body_started = false;
+    let mut continuation_start = None;
+    let mut malformed_frame = None;
 
     while let Some(line) = lines.get(line_index) {
         if line.trim().is_empty() {
@@ -62,17 +65,30 @@ fn parse_exception_block(
         let (indent, content) = split_indent(line);
         if indent.starts_with(header_indent) && indent.len() > header_indent.len() {
             if content.starts_with("at ") {
-                let frame = parse_frame(content).ok_or_else(|| ParseError::InvalidFrame {
+                if let Some(frame) = parse_frame(content) {
+                    exception.frames.push(frame);
+                    body_started = true;
+                    line_index += 1;
+                    continue;
+                }
+
+                if !body_started && exception.message.is_some() {
+                    continuation_start.get_or_insert(line_index);
+                    malformed_frame.get_or_insert((line_index, (*line).to_owned()));
+                    append_message_line(&mut exception.message, line);
+                    line_index += 1;
+                    continue;
+                }
+
+                return Err(ParseError::InvalidFrame {
                     line_number: line_index + 1,
                     line: (*line).to_owned(),
-                })?;
-                exception.frames.push(frame);
-                line_index += 1;
-                continue;
+                });
             }
 
             if let Some(omitted) = parse_omitted_frames(content) {
                 exception.frames_omitted = omitted;
+                body_started = true;
                 line_index += 1;
                 continue;
             }
@@ -81,6 +97,7 @@ fn parse_exception_block(
                 let (suppressed, next_line) =
                     parse_exception_block(lines, line_index, indent, suppressed_header)?;
                 exception.suppressed.push(suppressed);
+                body_started = true;
                 line_index = next_line;
                 continue;
             }
@@ -99,14 +116,46 @@ fn parse_exception_block(
             let (cause, next_line) =
                 parse_exception_block(lines, line_index, indent, cause_header)?;
             exception.cause = Some(Box::new(cause));
+            body_started = true;
             line_index = next_line;
+            continue;
+        }
+
+        if !body_started && exception.message.is_some() {
+            continuation_start.get_or_insert(line_index);
+            append_message_line(&mut exception.message, line);
+            line_index += 1;
             continue;
         }
 
         break;
     }
 
+    if !body_started {
+        if let Some((line_index, line)) = malformed_frame {
+            return Err(ParseError::InvalidFrame {
+                line_number: line_index + 1,
+                line,
+            });
+        }
+        if let Some(line_index) = continuation_start {
+            return Err(ParseError::UnexpectedLine {
+                line_number: line_index + 1,
+                line: lines[line_index].to_owned(),
+            });
+        }
+    }
+
     Ok((exception, line_index))
+}
+
+fn append_message_line(message: &mut Option<String>, line: &str) {
+    if let Some(message) = message {
+        if !message.is_empty() {
+            message.push('\n');
+        }
+        message.push_str(line);
+    }
 }
 
 fn split_indent(line: &str) -> (&str, &str) {
@@ -159,21 +208,22 @@ impl fmt::Display for ParseError {
 impl std::error::Error for ParseError {}
 
 fn parse_header(line: &str) -> Option<(String, Option<String>)> {
-    let header = if let Some(thread_header) = line.trim().strip_prefix("Exception in thread ") {
+    let header = if let Some(thread_header) = line.trim_start().strip_prefix("Exception in thread ")
+    {
         let thread_header = thread_header.strip_prefix('"')?;
         let closing_quote = thread_header.find('"')?;
-        thread_header[closing_quote + 1..].trim()
+        thread_header[closing_quote + 1..].trim_start()
     } else {
-        line.trim()
+        line.trim_start()
     };
 
     let (exception_type, message) = if let Some((exception_type, message)) = header.split_once(": ")
     {
         (exception_type.trim(), Some(message.trim().to_owned()))
-    } else if let Some(exception_type) = header.strip_suffix(':') {
+    } else if let Some(exception_type) = header.trim_end().strip_suffix(':') {
         (exception_type.trim(), None)
     } else {
-        (header, None)
+        (header.trim_end(), None)
     };
 
     if exception_type.is_empty() || exception_type.chars().any(char::is_whitespace) {
@@ -346,6 +396,70 @@ mod tests {
         assert!(matches!(
             parse("java.lang.RuntimeException\n  at missing-source"),
             Err(ParseError::InvalidFrame { line_number: 2, .. })
+        ));
+    }
+
+    #[test]
+    fn parses_multiline_exception_messages_before_stack_frames() {
+        let trace = parse(
+            "junit.framework.AssertionFailedError: \n\
+             Expected: window.f=function(a){}\n\
+             Actual  : window.f=function(){}\n\
+             \tat com.google.javascript.jscomp.CompilerTest.run(CompilerTest.java:42)",
+        )
+        .expect("multiline exception message should parse before its frames");
+
+        assert_eq!(
+            trace.exception.message.as_deref(),
+            Some("Expected: window.f=function(a){}\nActual  : window.f=function(){}")
+        );
+        assert_eq!(trace.exception.frames.len(), 1);
+        assert_eq!(trace.exception.frames[0].method_name, "run");
+
+        let thread_trace = parse(
+            "Exception in thread \"main\" java.lang.IllegalStateException: \n\
+             extra context\n\
+             \tat example.Main.run(Main.java:42)",
+        )
+        .expect("thread headers should also retain empty messages with continuations");
+        assert_eq!(
+            thread_trace.exception.message.as_deref(),
+            Some("extra context")
+        );
+    }
+
+    #[test]
+    fn parses_indented_message_continuation_that_looks_like_a_frame() {
+        let trace = parse(
+            "java.lang.RuntimeException: failure\n at [context: input, line: 1]\n\
+             \tat example.Parser.run(Parser.java:100)",
+        )
+        .expect("indented message context should remain part of the exception message");
+
+        assert_eq!(
+            trace.exception.message.as_deref(),
+            Some("failure\n at [context: input, line: 1]")
+        );
+        assert_eq!(trace.exception.frames.len(), 1);
+    }
+
+    #[test]
+    fn does_not_treat_malformed_or_trailing_lines_as_message_continuations() {
+        assert!(matches!(
+            parse("java.lang.RuntimeException: failure\n  at missing-source"),
+            Err(ParseError::InvalidFrame { line_number: 2, .. })
+        ));
+        assert!(matches!(
+            parse("java.lang.RuntimeException: failure\ncontinued message without frames"),
+            Err(ParseError::UnexpectedLine { line_number: 2, .. })
+        ));
+        assert!(matches!(
+            parse(
+                "java.lang.RuntimeException: failure\n\
+                   \tat example.Main.run(Main.java:1)\n\
+                   trailing diagnostic"
+            ),
+            Err(ParseError::UnexpectedLine { line_number: 3, .. })
         ));
     }
 }
