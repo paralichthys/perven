@@ -1,0 +1,24 @@
+{
+  "outcome": "parsed",
+  "stack_trace": {
+    "exception": {
+      "exception_type": "com.fasterxml.jackson.core.JsonParseException",
+      "message": "Numeric value (9223372036854775817) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: UNKNOWN; line: 1, column: 20]",
+      "frames": [
+        {
+          "class_name": "com.fasterxml.jackson.core.JsonParser",
+          "method_name": "_constructError",
+          "source": { "File": { "file_name": "JsonParser.java", "line_number": 1833 } }
+        },
+        {
+          "class_name": "com.fasterxml.jackson.core.base.ParserMinimalBase",
+          "method_name": "_reportError",
+          "source": { "File": { "file_name": "ParserMinimalBase.java", "line_number": 704 } }
+        }
+      ],
+      "frames_omitted": 0,
+      "cause": null,
+      "suppressed": []
+    }
+  }
+}

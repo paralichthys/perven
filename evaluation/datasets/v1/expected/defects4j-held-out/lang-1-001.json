@@ -1,0 +1,29 @@
+{
+  "outcome": "parsed",
+  "stack_trace": {
+    "exception": {
+      "exception_type": "java.lang.NumberFormatException",
+      "message": "For input string: \"80000000\"",
+      "frames": [
+        {
+          "class_name": "java.lang.NumberFormatException",
+          "method_name": "forInputString",
+          "source": { "File": { "file_name": "NumberFormatException.java", "line_number": 65 } }
+        },
+        {
+          "class_name": "java.lang.Integer",
+          "method_name": "parseInt",
+          "source": { "File": { "file_name": "Integer.java", "line_number": 583 } }
+        },
+        {
+          "class_name": "java.lang.Integer",
+          "method_name": "valueOf",
+          "source": { "File": { "file_name": "Integer.java", "line_number": 740 } }
+        }
+      ],
+      "frames_omitted": 0,
+      "cause": null,
+      "suppressed": []
+    }
+  }
+}

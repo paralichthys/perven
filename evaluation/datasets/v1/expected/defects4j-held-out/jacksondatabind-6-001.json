@@ -1,0 +1,24 @@
+{
+  "outcome": "parsed",
+  "stack_trace": {
+    "exception": {
+      "exception_type": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+      "message": "Can not construct instance of java.util.Date from String value '1997-07-16T19:20+01:00': not a valid representation (error: Failed to parse Date value '1997-07-16T19:20+01:00': Can not parse date \"1997-07-16T19:20+01:00\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSZ\", \"yyyy-MM-dd'T'HH:mm:ss.SSS'Z'\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))\n at [Source: \"1997-07-16T19:20+01:00\"; line: 1, column: 1]",
+      "frames": [
+        {
+          "class_name": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+          "method_name": "from",
+          "source": { "File": { "file_name": "InvalidFormatException.java", "line_number": 55 } }
+        },
+        {
+          "class_name": "com.fasterxml.jackson.databind.DeserializationContext",
+          "method_name": "weirdStringException",
+          "source": { "File": { "file_name": "DeserializationContext.java", "line_number": 797 } }
+        }
+      ],
+      "frames_omitted": 0,
+      "cause": null,
+      "suppressed": []
+    }
+  }
+}

@@ -1,0 +1,4 @@
+java.lang.NullPointerException
+	at org.elasticsearch.hadoop.mr.HeartBeat.<init>(HeartBeat.java:51)
+	at org.elasticsearch.hadoop.mr.EsInputFormat$ShardRecordReader.init(EsInputFormat.java:204)
+	at org.elasticsearch.hadoop.mr.EsInputFormat$ShardRecordReader.<init>(EsInputFormat.java:167)

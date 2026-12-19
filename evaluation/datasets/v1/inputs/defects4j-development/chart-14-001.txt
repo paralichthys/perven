@@ -1,0 +1,3 @@
+java.lang.NullPointerException
+	at org.jfree.chart.plot.CategoryPlot.removeRangeMarker(CategoryPlot.java:2448)
+	at org.jfree.chart.plot.CategoryPlot.removeRangeMarker(CategoryPlot.java:2415)

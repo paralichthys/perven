@@ -1,0 +1,39 @@
+{
+  "outcome": "parsed",
+  "stack_trace": {
+    "exception": {
+      "exception_type": "java.lang.reflect.InvocationTargetException",
+      "message": null,
+      "frames": [
+        {
+          "class_name": "jdk.internal.reflect.NativeMethodAccessorImpl",
+          "method_name": "invoke0",
+          "source": "Native"
+        },
+        {
+          "class_name": "jdk.internal.reflect.NativeMethodAccessorImpl",
+          "method_name": "invoke",
+          "source": { "File": { "file_name": "NativeMethodAccessorImpl.java", "line_number": 77 } }
+        },
+        {
+          "class_name": "jdk.internal.reflect.DelegatingMethodAccessorImpl",
+          "method_name": "invoke",
+          "source": { "File": { "file_name": "DelegatingMethodAccessorImpl.java", "line_number": 43 } }
+        },
+        {
+          "class_name": "java.lang.reflect.Method",
+          "method_name": "invoke",
+          "source": { "File": { "file_name": "Method.java", "line_number": 569 } }
+        },
+        {
+          "class_name": "org.springframework.boot.loader.launch.Launcher",
+          "method_name": "launch",
+          "source": { "File": { "file_name": "Launcher.java", "line_number": 102 } }
+        }
+      ],
+      "frames_omitted": 0,
+      "cause": null,
+      "suppressed": []
+    }
+  }
+}

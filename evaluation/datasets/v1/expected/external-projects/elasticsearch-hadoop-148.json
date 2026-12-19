@@ -1,0 +1,29 @@
+{
+  "outcome": "parsed",
+  "stack_trace": {
+    "exception": {
+      "exception_type": "java.lang.NullPointerException",
+      "message": null,
+      "frames": [
+        {
+          "class_name": "org.elasticsearch.hadoop.mr.HeartBeat",
+          "method_name": "<init>",
+          "source": { "File": { "file_name": "HeartBeat.java", "line_number": 51 } }
+        },
+        {
+          "class_name": "org.elasticsearch.hadoop.mr.EsInputFormat$ShardRecordReader",
+          "method_name": "init",
+          "source": { "File": { "file_name": "EsInputFormat.java", "line_number": 204 } }
+        },
+        {
+          "class_name": "org.elasticsearch.hadoop.mr.EsInputFormat$ShardRecordReader",
+          "method_name": "<init>",
+          "source": { "File": { "file_name": "EsInputFormat.java", "line_number": 167 } }
+        }
+      ],
+      "frames_omitted": 0,
+      "cause": null,
+      "suppressed": []
+    }
+  }
+}

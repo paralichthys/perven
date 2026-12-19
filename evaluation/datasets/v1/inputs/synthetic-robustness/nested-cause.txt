@@ -1,0 +1,12 @@
+Exception in thread "main" java.lang.IllegalStateException: request failed
+	at example.Service.handle(Service.java:12)
+	at example.Main.main(Main.java:4)
+	Suppressed: java.io.IOException: cleanup failed
+		at example.Resource.close(Native Method)
+Caused by: java.lang.IllegalArgumentException: invalid request
+	at example.Parser.parse(Unknown Source)
+	... 1 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.connect0(Native Method)
+Caused by: java.lang.IllegalStateException: retry failed
+	at example.Retry.run(Retry.java:21)

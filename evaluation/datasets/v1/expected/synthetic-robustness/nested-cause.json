@@ -1,0 +1,93 @@
+{
+  "outcome": "parsed",
+  "stack_trace": {
+    "exception": {
+      "exception_type": "java.lang.IllegalStateException",
+      "message": "request failed",
+      "frames": [
+        {
+          "class_name": "example.Service",
+          "method_name": "handle",
+          "source": {
+            "File": {
+              "file_name": "Service.java",
+              "line_number": 12
+            }
+          }
+        },
+        {
+          "class_name": "example.Main",
+          "method_name": "main",
+          "source": {
+            "File": {
+              "file_name": "Main.java",
+              "line_number": 4
+            }
+          }
+        }
+      ],
+      "frames_omitted": 0,
+      "cause": {
+        "exception_type": "java.lang.IllegalArgumentException",
+        "message": "invalid request",
+        "frames": [
+          {
+            "class_name": "example.Parser",
+            "method_name": "parse",
+            "source": "Unknown"
+          }
+        ],
+        "frames_omitted": 1,
+        "cause": {
+          "exception_type": "java.net.ConnectException",
+          "message": "Connection refused",
+          "frames": [
+            {
+              "class_name": "sun.nio.ch.Net",
+              "method_name": "connect0",
+              "source": "Native"
+            }
+          ],
+          "frames_omitted": 0,
+          "cause": {
+            "exception_type": "java.lang.IllegalStateException",
+            "message": "retry failed",
+            "frames": [
+              {
+                "class_name": "example.Retry",
+                "method_name": "run",
+                "source": {
+                  "File": {
+                    "file_name": "Retry.java",
+                    "line_number": 21
+                  }
+                }
+              }
+            ],
+            "frames_omitted": 0,
+            "cause": null,
+            "suppressed": []
+          },
+          "suppressed": []
+        },
+        "suppressed": []
+      },
+      "suppressed": [
+        {
+          "exception_type": "java.io.IOException",
+          "message": "cleanup failed",
+          "frames": [
+            {
+              "class_name": "example.Resource",
+              "method_name": "close",
+              "source": "Native"
+            }
+          ],
+          "frames_omitted": 0,
+          "cause": null,
+          "suppressed": []
+        }
+      ]
+    }
+  }
+}
