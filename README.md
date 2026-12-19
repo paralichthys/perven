@@ -2,126 +2,67 @@
 
 > Follow the trace. Find the cause.
 
-Perven is a lightweight stack trace analyzer written in Rust.
+Perven turns Java stack traces into structured debugging evidence for AI Coding Agents. Perven reports trace data; the connected agent reasons about possible causes.
 
-It parses Java stack traces, extracts exception information, analyzes stack frames, and identifies application-level locations.
+## Current Features
 
-## Features
+- Parse Java exception headers and messages.
+- Extract stack frames and source locations.
+- Parse caused-by and suppressed exceptions.
+- Preserve abbreviated frames from `... N more` lines.
+- Expose parsed evidence through an MCP server over stdio.
 
-- **Stack Trace Parsing** — Parse Java exception stack traces.
-- **Exception Analysis** — Extract exception types and messages.
-- **Cause Chain Analysis** — Understand nested exceptions through `Caused by`.
-- **Frame Classification** — Separate application and external library frames.
-- **Source Location Extraction** — Extract class, method, file, and line information.
-- **JSON Export** — Export structured analysis results.
+## Build
 
-## Installation
-
-### From Source
+Requirements: Rust and Cargo.
 
 ```bash
-git clone https://github.com/paralichthys/perven.git
-cd perven
-cargo install --path .
+cargo build --release --bin perven-mcp
 ```
 
-## Usage
+The MCP server binary is `target/release/perven-mcp`.
 
-### Analyze a Stack Trace
+## MCP Setup
 
-```bash
-perven analyze trace.txt
+Configure an MCP client to launch the server as a subprocess over stdio. For example:
+
+```json
+{
+  "mcpServers": {
+    "perven": {
+      "command": "/path/to/perven-mcp"
+    }
+  }
+}
 ```
 
-### Export as JSON
+The server exposes the `parse_java_stack_trace` tool. Pass the raw trace in its `stack_trace` argument. Successful calls return parsed exception and frame data as structured JSON; malformed traces return a readable tool error.
 
-```bash
-perven analyze trace.txt --format json
-```
+The server is intended to be launched by an MCP client. Its standard output is reserved for MCP messages.
 
-### Filter Application Frames
-
-```bash
-perven analyze trace.txt --filter application
-```
-
-## Example
-
-Input:
+## Example Input
 
 ```text
-Exception in thread "main" java.lang.NullPointerException:
-    at com.example.Chart.render(Chart.java:152)
-    at com.example.Main.main(Main.java:20)
-Caused by: java.lang.IllegalArgumentException: Invalid input
-    at com.example.Chart.validate(Chart.java:87)
-```
-
-Output:
-
-```text
-Perven - Stack Trace Analyzer
-
-Exception
-  Type: java.lang.NullPointerException
-
-Stack Frames
-  1. com.example.Chart.render
-     Chart.java:152
-
-  2. com.example.Main.main
-     Main.java:20
-
-Caused By
-  java.lang.IllegalArgumentException
-  Message: Invalid input
-
-Analysis
-  Total Frames: 2
-  Application Frames: 2
+Exception in thread "main" java.lang.IllegalStateException: request failed
+    at com.example.Client.send(Client.java:54)
+Caused by: java.net.ConnectException: Connection refused
+    at java.base/sun.nio.ch.Net.connect0(Native Method)
 ```
 
 ## Development
 
-Requirements:
-
-- Rust
-- Cargo
-
-Build:
-
-```bash
-cargo build
-```
-
-Run tests:
-
-```bash
-cargo test
-```
-
-Format:
-
 ```bash
 cargo fmt --check
-```
-
-Lint:
-
-```bash
 cargo clippy --all-targets --all-features -- -D warnings
+cargo test
 ```
 
 ## Roadmap
 
-- [x] Project initialization
-- [ ] Java Stack Trace Parser
-- [ ] Exception Chain Analysis
-- [ ] Stack Frame Classification
-- [ ] JSON Export
-- [ ] Integration Tests
-- [ ] Initial Release
-- [ ] Python Traceback Support
+- [x] Rust core models and Java stack trace parsing.
+- [x] MCP server for structured trace evidence.
+- [ ] Codex debugging Skill.
+- [ ] End-to-end integration and complete documentation.
 
 ## License
 
