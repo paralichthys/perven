@@ -1,0 +1,16 @@
+[package]
+name = "perven"
+version = "0.1.0"
+edition = "2024"
+description = "A lightweight Java stack trace analyzer"
+license = "MIT"
+repository = "https://github.com/hyotaime/perven"
+readme = "README.md"
+keywords = ["stacktrace", "debugging", "java", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
